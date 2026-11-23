@@ -266,6 +266,16 @@ local function AddPanelOptions()
         PanelChanged
     )
 
+    AddCheckbox(
+        "poleIcon",
+        "A fishing icon when the pole is away",
+        "With the pole put away, the panel shrinks to a fishing icon instead of hiding. "
+            .. "Click it to put on your best pole; click the same icon in the panel, or End "
+            .. "trip, to put your weapons back. In a fight it only shows while the pole is "
+            .. "in hand, to swap your weapons back.",
+        PanelChanged
+    )
+
     AddSlider("panelScale", "Size", "How large the panel is drawn.", { 0.6, 1.5, 0.05 }, Percent)
     AddSlider(
         "panelAlpha",

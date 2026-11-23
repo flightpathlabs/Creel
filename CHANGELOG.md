@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- With the pole put away, the panel shrinks to a fishing icon instead of
+  hiding. Click it to put on your best pole; Creel remembers the weapons
+  it replaced. Click the same icon in the panel's top line, or End trip,
+  to put them back. The icon works in a fight for the weapons, and can
+  be dragged to move the panel. There's an option to turn it off.
 - Fishing without a lure where fish have got away at your skill, or where
   the game asked for more: after your first cast there, the lure slot
   pulses, the spot line says a lure would help, and the slot's tooltip

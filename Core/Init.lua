@@ -53,6 +53,9 @@ ns.DEFAULT_SETTINGS = {
 
     tips = true,
     tooltipLine = true,
+    -- With the pole away, the panel shrinks to a fishing icon that puts it
+    -- back on, rather than hiding.
+    poleIcon = true,
     mapPins = false,
 
     -- The button on the minimap's rim, and where on the rim it sits, in

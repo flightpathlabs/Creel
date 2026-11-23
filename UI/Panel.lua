@@ -341,6 +341,63 @@ local function KeepPlace()
     Place()
 end
 
+-- Where the panel's own fishing icon sits in its top line.
+local POLE_ICON_X, POLE_ICON_Y = PADDING - 1, -7
+
+-- The pole button (Fishing/Pole.lua): over the top line's fishing icon
+-- while the panel shows, or on its own where that icon would be while the
+-- pole is away, so the panel shrinks to it rather than vanishing.
+local function SyncPoleButton()
+    if not ns.Pole then
+        return
+    end
+    local scale = ns.settings.panelScale or 1
+    if panel:IsShown() then
+        local icon = panel.header.icon
+        local left, top = icon:GetLeft(), icon:GetTop()
+        if not left or not top then
+            ns.Pole.Sync(false)
+            return
+        end
+        local ratio = icon:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        ns.Pole.Sync(true, "BOTTOMLEFT", left * ratio, top * ratio, HEADER_ICON * ratio)
+        return
+    end
+    -- Hidden with the pole away, or with the pole on but no trip yet when
+    -- the panel only shows while fishing: either way the lone icon stands
+    -- in, to put the pole on or take it off.
+    local wanted = ns.settings.poleIcon and ns.settings.showPanel ~= "never" and override ~= false
+    if not wanted then
+        ns.Pole.Sync(false)
+        return
+    end
+    local place = ns.settings.panelPoint
+    if type(place) ~= "table" or not place[1] then
+        place = DEFAULT_PLACE
+    end
+    ns.Pole.Sync(
+        true,
+        place[2] or place[1],
+        (place[3] or 0) + POLE_ICON_X * scale,
+        (place[4] or 0) + POLE_ICON_Y * scale,
+        ns.Pole.ICON_SIZE * scale
+    )
+end
+
+--- The pole icon was dragged: the panel's corner follows it.
+---@param left number  the icon's new top left, in UIParent's units
+---@param top number
+function Panel.MovedTo(left, top)
+    if not panel or not left or not top then
+        return
+    end
+    local scale = ns.settings.panelScale or 1
+    ns.settings.panelPoint =
+        { "TOPLEFT", "BOTTOMLEFT", left - POLE_ICON_X * scale, top - POLE_ICON_Y * scale }
+    Place()
+    SyncPoleButton()
+end
+
 -- The lure button sits over the slot while the slot can be seen.
 local function SyncLureButton()
     local shown = panel:IsShown() and not ns.settings.panelCollapsed
@@ -1606,6 +1663,7 @@ Refresh = function()
         LayOutBody()
     end
     SyncLureButton()
+    SyncPoleButton()
 end
 
 -- Only the text that moves with the clock.
@@ -1679,6 +1737,7 @@ end
 
 local function Create()
     panel = CreateFrame("Frame", nil, UIParent, "TooltipBackdropTemplate")
+    Panel.frame = panel
     panel:SetSize(WIDTH, HEADER_HEIGHT)
     panel:SetFrameStrata("LOW")
     panel:SetClampedToScreen(true)
@@ -1689,7 +1748,10 @@ local function Create()
     panel:SetMovable(true)
     panel:RegisterForDrag("LeftButton")
     panel:SetScript("OnDragStart", function(self)
-        if not ns.settings.panelLocked then
+        -- In a fight the pole button over the top line can't follow, so
+        -- the panel stays where it is.
+        local poleShown = ns.Pole and ns.Pole.button:IsShown()
+        if not ns.settings.panelLocked and not (ns.InCombat() and poleShown) then
             self:StartMoving()
         end
     end)
@@ -1697,6 +1759,7 @@ local function Create()
         self:StopMovingOrSizing()
         KeepPlace()
         ns.Casting.PlaceLureButton(panel.lure)
+        SyncPoleButton()
     end)
 
     CreateHeader()
@@ -1737,6 +1800,7 @@ local function Create()
         -- Only a real trip can be ended. One shown in its place is left be.
         if ns.ShownTrip() == ns.State.trip then
             ns.State.EndTrip()
+            ns.Pole.PutAway()
         end
     end)
     panel.endTrip:SetHeight(END_BUTTON_HEIGHT)
@@ -1788,6 +1852,7 @@ function Panel.UpdateVisibility()
         Refresh()
     end
     SyncLureButton()
+    SyncPoleButton()
 end
 
 --- Redraws the panel. Others call this after changing a setting.

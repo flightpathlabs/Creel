@@ -29,6 +29,7 @@ Fishing\Spots.lua
 Fishing\Values.lua
 Fishing\Log.lua
 Fishing\Casting.lua
+Fishing\Pole.lua
 Fishing\Sound.lua
 Fishing\Trivia.lua
 Fishing\Cooking.lua

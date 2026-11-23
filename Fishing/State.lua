@@ -45,6 +45,11 @@ local function IsFishingPole(itemID)
     return classID == Enum.ItemClass.Weapon and subclassID == Enum.ItemWeaponSubclass.Fishingpole
 end
 
+--- Whether an item is a fishing pole.
+---@param itemID number|nil
+---@return boolean
+State.IsFishingPole = IsFishingPole
+
 local function CheckPole()
     local has = IsFishingPole(GetInventoryItemID("player", MAIN_HAND))
     if has ~= State.hasPole then
@@ -284,6 +289,9 @@ ns.OnEvent("PLAYER_ENTERING_WORLD", function()
     CheckPole()
     ReadProfession()
 end)
+-- Before the panel first draws, so it doesn't show the wrong shape for a
+-- moment with the pole already in hand.
+ns.Listen("DATA_READY", CheckPole)
 
 -- The trip ends by itself after a while with no cast, or as soon as the
 -- pole comes out of the hand.
