@@ -520,6 +520,25 @@ local function AddBookOptions()
     end, "Empties the book in use. Your options stay as they are. It asks first.")
 end
 
+-- Last on the page, where people look for them: a way to report a fault,
+-- and somewhere to send ideas. Both windows open over this one.
+local function AddFeedback()
+    AddButton(
+        "Something wrong?",
+        "Report a problem",
+        ns.ShowReport,
+        "Gathers what's needed to track a fault down into a box you can copy, and says "
+            .. "where to paste it. Includes no character names, realm or gold."
+    )
+    AddButton(
+        "Ideas or questions?",
+        "Share an idea",
+        ns.ShowIdeas,
+        "The address of the board where Flight Path Labs hears ideas and answers "
+            .. "questions, ready to copy."
+    )
+end
+
 --- Opens the game's Options window on Creel's page.
 function ns.OpenOptions()
     -- The Options window is one of the panels the game won't open in a
@@ -545,6 +564,7 @@ ns.OnEvent("PLAYER_LOGIN", function()
     AddSoundOptions()
     AddCatchOptions()
     AddBookOptions()
+    AddFeedback()
 
     Settings.RegisterAddOnCategory(category)
 end)
@@ -589,6 +609,10 @@ SlashCmdList.CREEL = function(message)
         OpenBook()
     elseif word == "setup" then
         ns.Setup.Open()
+    elseif word == "report" or word == "bug" then
+        ns.ShowReport()
+    elseif word == "idea" or word == "ideas" or word == "feedback" then
+        ns.ShowIdeas()
     elseif (word == "demo" or word:match("^demo%s")) and ns.Demo then
         -- For screenshots: "/creel demo", then "catch", "find" or "worth".
         ns.Demo.Command(strtrim(word:sub(5)))

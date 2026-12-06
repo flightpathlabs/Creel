@@ -168,3 +168,82 @@ function ns.ForgetBook()
     end
     ns.Send("BOOK_CHANGED")
 end
+
+-- Errors -----------------------------------------------------------------------
+
+-- Errors from Creel's own code, kept for a bug report. The same error tends
+-- to repeat, so each is kept once with a count.
+local ERROR_LIMIT = 20
+
+-- Whether the player has been told this session that something went wrong.
+local errorMentioned = false
+
+--- Notes an error raised in Creel's code.
+---@param message string  the error text
+---@param stack string    where it happened
+function ns.NoteError(message, stack)
+    if not ns.db then
+        return
+    end
+
+    ns.db.errors = type(ns.db.errors) == "table" and ns.db.errors or {}
+    local errors = ns.db.errors
+    message = tostring(message)
+    local now = date("%m-%d %H:%M:%S")
+
+    for _, known in ipairs(errors) do
+        if known.message == message then
+            known.count = known.count + 1
+            known.at = now
+            return
+        end
+    end
+
+    table.insert(errors, {
+        message = message,
+        stack = stack,
+        count = 1,
+        at = now,
+        version = C_AddOns.GetAddOnMetadata(addonName, "Version"),
+    })
+    while #errors > ERROR_LIMIT do
+        table.remove(errors, 1)
+    end
+
+    -- Once a session is enough. The game shows the error itself to anyone
+    -- who has asked to see them; this is for everyone else.
+    if not errorMentioned then
+        errorMentioned = true
+        DEFAULT_CHAT_FRAME:AddMessage(
+            "Creel: something went wrong. Type /creel report to send in the details.",
+            NORMAL_FONT_COLOR.r,
+            NORMAL_FONT_COLOR.g,
+            NORMAL_FONT_COLOR.b
+        )
+    end
+end
+
+-- Errors in Creel's event handlers are caught in Core/Init.lua and handed
+-- to the game's error handler, as are the ones from a click or a timer. So
+-- we stand in front of that handler: anything that names Creel is noted,
+-- and everything, ours or not, is passed on exactly as it came. Done at
+-- login, once the other addons that take an interest in errors have put
+-- their own handlers in place.
+ns.OnEvent("PLAYER_LOGIN", function()
+    local passOn = geterrorhandler()
+
+    seterrorhandler(function(message, ...)
+        -- This now runs for every error in the game, so it must never be
+        -- the thing that fails. Looking at the message is done under
+        -- protection: in restricted content it can be a value we aren't
+        -- allowed to read.
+        pcall(function()
+            local readable = type(message) == "string"
+                and not (issecretvalue and issecretvalue(message))
+            if readable and message:find(addonName, 1, true) then
+                ns.NoteError(message, debugstack(3, 12, 0))
+            end
+        end)
+        return passOn(message, ...)
+    end)
+end)

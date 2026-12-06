@@ -47,5 +47,6 @@ UI\BookNext.lua
 UI\MapPins.lua
 UI\Setup.lua
 UI\Settings.lua
+UI\Report.lua
 UI\MinimapButton.lua
 UI\Demo.lua

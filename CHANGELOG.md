@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Report a problem and Share an idea, at the foot of the options or with
+  `/creel report` and `/creel idea`. The first gathers what's needed to
+  track a fault down (versions, changed settings, errors from Creel's own
+  code, no names, realm or gold) into a box to copy, with where to paste
+  it. The second gives the address of a board for ideas and questions
+  about any Flight Path Labs addon.
 - With the pole put away, the panel shrinks to a fishing icon instead of
   hiding. Click it to put on your best pole; Creel remembers the weapons
   it replaced. Click the same icon in the panel's top line, or End trip,

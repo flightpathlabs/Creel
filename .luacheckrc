@@ -41,6 +41,8 @@ read_globals = {
     "tContains",
     "wipe",
     "geterrorhandler",
+    "seterrorhandler",
+    "debugstack",
     "time",
     "date",
 
@@ -81,6 +83,7 @@ read_globals = {
     "GameTooltip_SetTitle",
     "GetBindingName",
     "GetConvertedKeyOrButton",
+    "ButtonFrameTemplate_HidePortrait",
     "HideUIPanel",
     "IsKeyPressIgnoredForBinding",
     "Item",
@@ -105,6 +108,7 @@ read_globals = {
 
     -- Frames and widgets
     "CreateFrame",
+    "DEFAULT_CHAT_FRAME",
     "UIParent",
     "WorldFrame",
     "GameTooltip",
@@ -145,6 +149,7 @@ read_globals = {
     "GetInboxNumItems",
     "GetInventoryItemID",
     "GetInventoryItemLink",
+    "GetLocale",
     "GetLootSlotInfo",
     "GetLootSlotLink",
     "GetLootSlotType",
@@ -169,6 +174,7 @@ read_globals = {
     "SetOverrideBinding",
     "SetOverrideBindingClick",
     "UnitChannelInfo",
+    "UnitClass",
     "UnitExists",
     "UnitFactionGroup",
     "UnitIsPlayer",
